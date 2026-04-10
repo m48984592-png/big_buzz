@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+body{
+  background:#0f0f1f;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:10px;
+  background:red;
+  color:white;
+}
+input{
+  padding:10px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Admin Panel</h2>
+
+<button onclick="reset()">Reset</button>
+
+<br><br>
+
+<input id="name" placeholder="اسم">
+<button onclick="ban()">حظر 10 ثواني</button>
+
+<h3 id="info"></h3>
+
+<script>
+const socket = io()
+
+function reset(){
+  fetch('/reset',{method:'POST'})
+}
+
+function ban(){
+  fetch('/ban',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name:document.getElementById('name').value})
+  })
+}
+
+socket.on("update",(data)=>{
+  document.getElementById("info").innerText =
+    data.isPressed ? "ضغط: " + data.pressedBy : "متاح"
+})
+</script>
+
+</body>
+</html>

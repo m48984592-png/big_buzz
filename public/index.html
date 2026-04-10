@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Game Button</title>
+<script src="/socket.io/socket.io.js"></script>
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: radial-gradient(circle,#2b1c5a,#0f0b1f);
+  font-family: Arial;
+  color:white;
+}
+
+/* LOGIN */
+#login {
+  text-align:center;
+}
+
+input {
+  padding:12px;
+  border-radius:10px;
+  border:none;
+}
+
+/* GAME */
+#game {
+  display:none;
+  text-align:center;
+}
+
+/* 🔴 BUTTON */
+.big-btn {
+  width:230px;
+  height:230px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+
+  background: radial-gradient(circle at top,#ff4040,#7a0000);
+  box-shadow:0 0 25px red, 0 12px 0 #3b0000;
+
+  transition:0.15s;
+  animation: glow 1.5s infinite alternate;
+}
+
+.big-btn:active {
+  transform: translateY(10px) scale(0.95);
+  box-shadow:none;
+}
+
+.disabled {
+  background:#5a0000 !important;
+}
+
+/* glow */
+@keyframes glow {
+  from { box-shadow:0 0 10px red,0 12px 0 #3b0000; }
+  to { box-shadow:0 0 35px #ff2a2a,0 12px 0 #3b0000; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="login">
+  <h2>اكتب اسمك</h2>
+  <input id="name">
+  <br><br>
+  <button onclick="enter()">دخول</button>
+</div>
+
+<div id="game">
+  <h2 id="status"></h2>
+  <button id="btn" class="big-btn" onclick="press()"></button>
+</div>
+
+<audio id="clickSound">
+  <source src="https://www.fesliyanstudios.com/play-mp3/4387">
+</audio>
+
+<audio id="resetSound">
+  <source src="https://www.fesliyanstudios.com/play-mp3/4382">
+</audio>
+
+<script>
+const socket = io()
+let username = ""
+
+function enter(){
+  username = document.getElementById('name').value
+  document.getElementById('login').style.display="none"
+  document.getElementById('game').style.display="block"
+}
+
+async function press(){
+  document.getElementById('clickSound').play()
+
+  const res = await fetch('/press',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name:username})
+  })
+
+  const data = await res.json()
+  if(!data.success) alert(data.message)
+}
+
+socket.on("update",(data)=>{
+  const btn = document.getElementById("btn")
+  const status = document.getElementById("status")
+
+  if(data.isPressed){
+    status.innerText = "ضغط: " + data.pressedBy
+    btn.classList.add("disabled")
+  } else {
+    status.innerText = "متاح"
+    btn.classList.remove("disabled")
+  }
+})
+
+socket.on("resetSound",()=>{
+  document.getElementById('resetSound').play()
+})
+</script>
+
+</body>
+</html>
